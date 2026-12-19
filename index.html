@@ -117,7 +117,7 @@ let printState=[]
 window.onbeforeprint=()=>{printState=[...document.querySelectorAll('main details:not([open])')];printState.forEach(d=>d.open=true)}
 window.onafterprint=()=>printState.forEach(d=>d.open=false)
 window.onresize=()=>wins.forEach(w=>{if(!w.hidden&&!w.classList.contains('zoom'))position(w,w.offsetLeft,w.offsetTop)})
-$('#mode').onclick=()=>{document.body.classList.add('desktop');scrollTo(0,0);if(!wins.size)launch('Finder');window.onresize()}
+$('#mode').onclick=()=>{document.body.classList.add('desktop');scrollTo(0,0);window.onresize()}
 
 
 </script>
@@ -195,7 +195,7 @@ function timeNow(){$('#localtime').textContent=new Date().toLocaleTimeString('en
 timeNow();setInterval(timeNow,10000)
 function layout(){
 for(const w of [...wins.values()])w.querySelector('.title button').click()
-if(phoneMode.matches){$('.profile').prepend(canvas)}else{$('figure').prepend(canvas);launch('Finder')}
+if(phoneMode.matches){$('.profile').prepend(canvas)}else{$('figure').prepend(canvas)}
 }
 phoneMode.addEventListener('change',layout)
 window.addEventListener('DOMContentLoaded',layout)
