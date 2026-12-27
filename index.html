@@ -41,7 +41,9 @@ function projectLink(url){
  const label=beta?'Join on TestFlight':web?'Visit website':'View on GitHub'
  return '<a target="_blank" rel="noopener" href="'+href+'">'+label+' ↗</a>'
 }
-function rows(list,job=false,start=1){return list.map(([name,type,desc,url],i)=>'<details><summary class=row><time>'+(job?url:'0'+(i+start))+'</time><b>'+name+'</b><em>'+type+'</em><i>+</i></summary><p>'+desc+(job||!url?'':' <u>'+projectLink(url)+'</u>')+'</p></details>').join('')}
+const appPreviews={"SibilTube": [["tube/01-fewer-ads.jpg", "Fewer ads"], ["tube/02-picture-in-picture.jpg", "Picture in Picture"], ["tube/03-background-play.jpg", "Background playback"], ["tube/04-hide-shorts.jpg", "Hide Shorts"]], "SibilPlay": [["play/01-player.jpg", "Now Playing"], ["play/02-home.jpg", "Music library"], ["play/03-utilities.jpg", "Audio utilities"], ["play/04-radio.jpg", "Live radio"]], "Sibil Körkort": [["korkort/01-English.jpg", "English lessons"], ["korkort/02-Swedish.jpg", "Swedish lessons"], ["korkort/03-Persian.jpg", "Persian lessons"]], "Sibil Budget": [["budget/store1.jpg", "Spending overview"], ["budget/store2.jpg", "Transaction history"], ["budget/store3.jpg", "Crypto balances"]]};
+function appGallery(name){const shots=appPreviews[name];if(!shots)return '';return '<section class=app-gallery aria-label="App previews"><h3>App previews</h3><div class=preview-strip>'+shots.map(([src,label])=>'<a href="screenshots/'+src+'" target="_blank" rel="noopener" aria-label="Open '+label+' screenshot"><img src="screenshots/'+src+'" loading="lazy" decoding="async" alt="'+label+'"></a>').join('')+'</div></section>'}
+function rows(list,job=false,start=1){return list.map(([name,type,desc,url],i)=>'<details><summary class=row><time>'+(job?url:'0'+(i+start))+'</time><b>'+name+'</b><em>'+type+'</em><i>+</i></summary><p>'+desc+(job||!url?'':' <u>'+projectLink(url)+'</u>')+'</p>'+(job?'':appGallery(name))+'</details>').join('')}
 $('#work').innerHTML+=rows(projects);$('#jobs').innerHTML+=rows(jobs,true)
 function tick(){$('#clock').textContent='STHLM '+new Date().toLocaleTimeString('sv-SE',{timeZone:'Europe/Stockholm',hour:'2-digit',minute:'2-digit'})}tick();setInterval(tick,10000)
 const dlg=$('dialog')
@@ -100,7 +102,7 @@ function launch(n){
 if(phoneMode.matches)for(const v of [...wins.values()])v.querySelector('.title button').click();if(wins.has(n)){focusWin(wins.get(n));return}
 const w=document.createElement('div');w.className='win';w.key=n
 const p=projects.find(a=>a[0]===n)
-let body=p?'<div class=app>'+icon(n)+'<b>'+n+'</b>'+p[1]+'<p>'+p[2]+'</p>'+projectLink(p[3])+'</div>':n==='Finder'?'<div class=grid>'+apps.map(a=>launchButton(a)).join('')+'</div><label>Other projects</label>'+rows(projects.slice(apps.length),false,apps.length+1):$('#'+n).innerHTML
+let body=p?'<div class=app>'+icon(n)+'<b>'+n+'</b>'+p[1]+'<p>'+p[2]+'</p>'+projectLink(p[3])+appGallery(n)+'</div>':n==='Finder'?'<div class=grid>'+apps.map(a=>launchButton(a)).join('')+'</div><label>Other projects</label>'+rows(projects.slice(apps.length),false,apps.length+1):$('#'+n).innerHTML
 function launchButton(a){return '<button onclick="launch(\''+a+'\')">'+icon(a)+a+'</button>'}
 w.innerHTML='<div class=title><button aria-label="Close">×</button><button aria-label="Minimize">−</button><button aria-label="Zoom">+</button><b>'+(sections[n]||n)+'</b><i>Farnoud Najari</i></div><aside><label>Favorites</label>'+Object.keys(sections).map(a=>'<button class="'+(a===n?'sel':'')+'" onclick="launch(\''+a+'\')">'+icon(a==='Finder'?'Finder':'Folder')+sections[a]+'</button>').join('')+'</aside><div class=pane>'+body+'</div>'
 desk.append(w);let shift=wins.size%5*24;wins.set(n,w);focusWin(w);position(w,(innerWidth-w.offsetWidth)/2-(innerWidth>850?25:0)+shift,(innerHeight-w.offsetHeight)/2-(innerWidth<=680?0:45)+shift)
@@ -213,4 +215,8 @@ window.addEventListener('DOMContentLoaded',layout)
 @media screen and (min-width:681px){
 body.desktop>#tribute{position:fixed;display:flex;align-items:center;pointer-events:none;white-space:nowrap;left:min(22.4vw,39.822222vh);top:calc(50% + min(14.765625vw,26.25vh));height:min(1.875vw,3.333333vh);width:min(64vw,113.777778vh);color:rgba(255,255,255,.86);padding-left:min(.15vw,.266667vh);font:400 min(1.041667vw,1.851852vh)/1.2 "Segoe UI",system-ui,sans-serif;background-image:inherit;background-size:100% auto;background-position:top left;background-repeat:no-repeat}
 }
-</style></html>
+</style>
+<style>
+.app-gallery{margin:24px 0 8px;text-align:left;max-width:100%;min-width:0}.app-gallery h3{margin:0 0 12px;font-size:15px;letter-spacing:-.01em;font-weight:650;color:#62676e}.preview-strip{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding:2px 2px 12px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.app-gallery .preview-strip a{display:block;flex:0 0 145px;width:145px;max-width:70%;padding:0;margin:0;border:0;border-radius:13px;background:transparent;box-shadow:none;text-decoration:none;scroll-snap-align:start;overflow:hidden}.app-gallery .preview-strip img{display:block;width:100%;height:auto;max-width:none;aspect-ratio:1206/2622;object-fit:contain;border-radius:13px;margin:0;box-shadow:0 3px 8px #0001}.preview-strip a:focus-visible{outline:2px solid #007aff;outline-offset:2px}.preview-strip a:hover{filter:brightness(.96)}@media(max-width:680px){.app-gallery{margin-top:24px}.app-gallery .preview-strip a{flex-basis:160px;width:160px}.preview-strip{gap:10px;padding-bottom:14px}}
+</style>
+</html>
